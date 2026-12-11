@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Support Request</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f3f6fa; margin: 0; padding: 32px 16px; color: #1d2733; }
+  form { max-width: 520px; margin: auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 20px #0001; }
+  h1 { margin: 0 0 4px; font-size: 22px; } p.sub { margin: 0 0 20px; color: #5b6b7c; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #c9d3de; border-radius: 8px; font: inherit; }
+  textarea { min-height: 120px; resize: vertical; }
+  button { margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #1f4e78; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+  #result { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; }
+  .ok { background: #e6f4ea; color: #1e5e2e; } .err { background: #fde8e8; color: #8a1c1c; }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>IT Support Request</h1>
+  <p class="sub">Tell us what's wrong. You'll get a ticket ID by email straight away.</p>
+  <label>Your name <input name="name" required></label>
+  <label>Work email <input name="email" type="email" required></label>
+  <label>Department
+    <select name="department"><option>Accounts</option><option>Admin</option><option>HR</option><option>Sales</option><option>Operations</option><option>Other</option></select>
+  </label>
+  <label>Asset tag (optional) <input name="asset_tag" placeholder="e.g. PC-0142"></label>
+  <label>Subject <input name="subject" required></label>
+  <label>What happened? <textarea name="description" required></textarea></label>
+  <button>Submit request</button>
+  <div id="result"></div>
+</form>
+<script>
+// Point this at your n8n webhook, e.g. https://n8n.yourcompany.com/webhook/it-ticket
+const WEBHOOK_URL = 'http://localhost:5678/webhook/it-ticket';
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const box = document.getElementById('result');
+  try {
+    const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || res.statusText);
+    box.className = 'ok';
+    box.textContent = `Ticket ${data.ticket_id} created (${data.category}, ${data.priority} priority). Check your email.`;
+    e.target.reset();
+  } catch (err) {
+    box.className = 'err';
+    box.textContent = 'Could not send the request: ' + err.message;
+  }
+  box.style.display = 'block';
+});
+</script>
+</body>
+</html>

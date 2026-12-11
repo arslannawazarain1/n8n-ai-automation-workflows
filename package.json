@@ -1,0 +1,11 @@
+{
+  "name": "n8n-ai-automation-workflows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-ready n8n workflows that use Claude for IT helpdesk triage and invoice data extraction",
+  "scripts": {
+    "build": "python3 build_workflows.py",
+    "test": "node --test tests/run_code_nodes.test.js"
+  },
+  "license": "MIT"
+}
